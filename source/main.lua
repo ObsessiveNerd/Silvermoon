@@ -42,7 +42,7 @@ local contexts = {
     ['Menu'] = Menu(),
 }
 
-currentContext = contexts['World']
+currentContext = contexts['Battle']
 currentContext:setup()
 GLOBAL_UISTACK = UIStack()
 
