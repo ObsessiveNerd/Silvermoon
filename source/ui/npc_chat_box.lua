@@ -18,7 +18,7 @@ function NpcChatBox:init(text)
     self.w, self.h = self.background:getSize()
 
     local x, y = player:getPosition()
-    self:moveTo(x, y + 80) -- Adjust position as needed (this is a hardcoded number for now)
+    self:moveTo(200, 200) -- Adjust position as needed (this is a hardcoded number for now)
     GLOBAL_UISTACK:push(self) -- Add the chat box to the UI stack
 
     local image = gfx.image.new(self.w, self.h)

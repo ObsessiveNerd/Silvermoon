@@ -79,3 +79,7 @@ function pd.gameWillResume()
     currentContext:setup()
     storedContext = nil
 end
+
+function getContextName()
+
+end

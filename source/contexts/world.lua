@@ -40,3 +40,7 @@ function World:tearDown()
     player:remove()
     GLOBAL_MAP:clearMap()
 end
+
+function World:getContextName()
+    return "World"
+end

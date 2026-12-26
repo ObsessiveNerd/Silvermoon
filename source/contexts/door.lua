@@ -88,3 +88,7 @@ function Door:moveToNextMap()
     local point = door:getSpawnPosition()
     player:setPosition(point.cx + 1, point.cy + 1)
 end
+
+function Door:getContextName()
+    return "Door"
+end

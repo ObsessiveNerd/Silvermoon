@@ -13,11 +13,17 @@ local enemyFactory = EnemyFactory()
 
 class('Battle').extends()
 
+kKnifeIndex = 0
+kGunIndex = 1
+kBlockIndex = 2
+
 function Battle:init()
     self.x = 200
     self.y = 120
     self.isReloading = false
 end
+
+reloadContext = nil
 
 function Battle:setup()
     self.selectionFrameSize = 40
@@ -25,12 +31,14 @@ function Battle:setup()
     self.selectedFrameStartX = 105
 
     pd.display.setScale(1)
-    self.reloadContext = Reload()
+    reloadContext = Reload()
 
     self.background = gfx.image.new("sprites/forest")
     self.backgroundSprite = gfx.sprite.new(self.background)
     self.backgroundSprite:moveTo(200, 120)
     self.backgroundSprite:add()
+
+    self:createEnemies()
 
     local cowboyIcon = gfx.image.new("sprites/battle_info")
     self.cowboySprite = gfx.sprite.new(cowboyIcon)
@@ -45,32 +53,50 @@ function Battle:setup()
     self.selectionFrameSprite:moveTo(self.selectedFrameStartX, 195)
     self.selectionFrameSprite:add()
 
+    reloadContext:setupScaled(0.6, 80, 80)
+    reloadContext:ignoreCloseButton()
+
+end
+
+function Battle:createEnemies()
     --Here's where we'll create enemies
-    -- self.numberoOfEnemies = 1
-    -- self.numberOfEnemiesDefeated = 0
-    -- self.enemy = enemyFactory:createEnemy("werewolf")
-    -- self.enemy:addDiedListener(function() 
-    --     print("Enemy died!")
-    --     self.numberOfEnemiesDefeated = self.numberOfEnemiesDefeated + 1
-    -- end)
-
-    self.reloadContext:setupScaled(0.7, 110, 80)
-    self.reloadContext:ignoreCloseButton()
-
+    self.numberoOfEnemies = 1
+    self.numberOfEnemiesDefeated = 0
+    self.enemy = enemyFactory:createEnemy("werewolf")
+    self.enemy:setDefaultPosition(300, 135)
+    self.enemy:setScale(1.5)
+    self.enemy:addDiedListener(function() 
+        print("Enemy died!")
+        self.numberOfEnemiesDefeated = self.numberOfEnemiesDefeated + 1
+    end)
 end
 
 function Battle:update()
     gfx.sprite.update()
-    self.reloadContext:update()
 
-    if not self.reloadContext:isReloading() then
-        self:checkItemSelection()
+    self:checkItemSelection()
+
+    if pd.isCrankDocked() then
+        if pd.buttonJustPressed(pd.kButtonA) then
+            if self.selectedItemIndex == kGunIndex then
+                local hasBullet = reloadContext:battleFire()
+                if hasBullet then
+                    self.enemy:takeDamage(10)
+                end
+            end
+        end 
+    else
+        reloadContext:update()
     end
 
-    -- self:checkBattleEnd()
+    self:checkBattleEnd()
 
     self.playerHealthBar:setValue(player.health)
 end
+
+-- function pd.crankUndocked()
+    
+-- end
 
 function Battle:checkItemSelection()
     if pd.buttonJustPressed(pd.kButtonLeft) then
@@ -99,9 +125,14 @@ end
 function Battle:tearDown()
     self.enemy:tearDown()
     self.playerHealthBar:tearDown()
-    self.reloadContext:tearDown()
+    reloadContext:tearDown()
 
-    self.battleScreenSprite:remove()
+    -- self.battleScreenSprite:remove()
+    self.selectionFrameSprite:remove()
     self.backgroundSprite:remove()
     self.cowboySprite:remove()
+end
+
+function Battle:getContextName()
+    return "Battle"
 end

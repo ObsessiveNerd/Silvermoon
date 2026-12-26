@@ -16,7 +16,7 @@ function Enemy:init(image, health, attackSpeed, attackPower)
     self.slashImage = gfx.image.new("sprites/TEMP_Slash")
     self.slashSprite = gfx.sprite.new(self.slashImage)
     self.slashSprite:setCenter(0.5, 0.5)
-    self.slashSprite:setScale(0.5)
+    self.slashSprite:setScale(1.8)
     self.diedListeners = {}
     self.health = health
     self.maxHealth = health
@@ -33,7 +33,7 @@ function Enemy:init(image, health, attackSpeed, attackPower)
     self:moveTo(200, 100)
     self:add()
 
-    self.healthBar = StatusBar(200, 20, health, health, nil)
+    -- self.healthBar = StatusBar(200, 20, health, health, nil)
     self.originalX, self.originalY = self:getPosition()
 
     self.attackTimer = pd.timer.new(attackSpeed * 1000, function() self:attack() end)
@@ -91,7 +91,7 @@ function Enemy:dealDamage()
     else
         print("attack NOT dodged, dealing damage")
         self.slashSprite:add()
-        self.slashSprite:moveTo(200, 200)
+        self.slashSprite:moveTo(200, 120)
 
         local removeSlash = pd.timer.new(200, function() 
             self.slashSprite:remove()
@@ -122,18 +122,25 @@ end
 
 function Enemy:takeDamage(damage)
     self.health -= damage
-    self.healthBar:updateValue(-damage)
+    -- self.healthBar:updateValue(-damage)
     if self.health <= 0 then
         self:remove()
-        self.healthBar:tearDown()
+        -- self.healthBar:tearDown()
         for _, listener in ipairs(self.diedListeners) do
             listener()
         end
     end
 end
 
+function Enemy:setDefaultPosition(x, y)
+    self:moveTo(x, y)
+    self.originalX, self.originalY = self:getPosition()
+    self.targetX = x
+    self.targetY = y
+end
+
 function Enemy:tearDown()
     self:remove()
-    self.healthBar:tearDown()
+    -- self.healthBar:tearDown()
     self.attackTimer:remove()
 end

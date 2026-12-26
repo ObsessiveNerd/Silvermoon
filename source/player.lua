@@ -139,8 +139,7 @@ function Player:update()
     if pd.buttonJustPressed(pd.kButtonA) then
         self:interactWithEnvironment()
         
-    elseif pd.buttonJustPressed(pd.kButtonB) then --open inventory/reload
-        setContext("Reload")
+  
     end
 end
 
@@ -198,5 +197,20 @@ function Player:fire()
         xDir = -1
     elseif currentDirection == 'Right' then
         xDir = 1
+    end
+end
+
+function pd.crankDocked()
+    if currentContext:getContextName() == "Reload" then
+        setContext("World")
+    elseif currentContext:getContextName() == "Battle" then
+        reloadContext:ejectAll()
+    end
+end
+
+function pd.crankUndocked()
+    print(currentContext:getContextName())
+    if currentContext:getContextName() == "World" then
+        setContext("Reload")
     end
 end

@@ -56,3 +56,7 @@ end
 function Menu:tearDown()
     print("menu closed!")
 end
+
+function Menu:getContextName()
+    return "Menu"
+end

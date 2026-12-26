@@ -23,6 +23,8 @@ function Reload:setup()
     self.revolverSprite = gfx.sprite.new(self.image)
     self.revolverSprite:moveTo(200, 120)
     self.revolverSprite:add()
+    self:ejectAll()
+    self:redrawBullets()
 end
 
 function Reload:setupScaled(scale, x, y)
@@ -33,6 +35,7 @@ function Reload:setupScaled(scale, x, y)
     self.revolverSprite:moveTo(x, y)
     self.revolverSprite:setScale(scale)
     self.revolverSprite:add()
+    self:ejectAll()
     self:redrawBullets()
 end
 
@@ -69,15 +72,26 @@ function Reload:update()
         setContext('World')
     end
 
-    if pd.buttonJustPressed(pd.kButtonA) then
+    local slot = self:getSlotFromAngle()
+    if not player:getRevolver():getBulletAt(slot).Loaded then
         self:loadBullet()
     end
 
-    if pd.buttonJustPressed(pd.kButtonDown) then
-        local slot = self:getSlotFromAngle()
-        player:getRevolver():ejectBullet(slot)
-        self:redrawBullets()
+    -- if pd.buttonJustPressed(pd.kButtonDown) then
+    --     local slot = self:getSlotFromAngle()
+    --     player:getRevolver():ejectBullet(slot)
+    --     self:redrawBullets()
+    -- end
+end
+
+function Reload:ejectAll()
+    print("ejecting all bullets")
+    for i = 1, 6 do
+        if player:getRevolver():getBulletAt(i).emptyCasing then
+            player:getRevolver():ejectBullet(i)
+        end
     end
+    self:redrawBullets()
 end
 
 function Reload:ignoreCloseButton()
@@ -116,10 +130,6 @@ function Reload:addBullet(bulletSlot)
     gfx.pushContext(self.image)
         gfx.fillCircleAtPoint(x, y, bulletRadius)
     gfx.popContext()
-end
-
-function Reload:isReloading()
-    return false
 end
 
 function Reload:spentBullet(bulletSlot)
@@ -181,7 +191,6 @@ end
 
 function Reload:getSlotFromAngle()
     local slot = 1
-    print("angle: " .. angle)
     if angle >= 10 and angle <= 92 then
         slot = 6
     elseif angle > 93 and angle <= 149 then
@@ -233,4 +242,8 @@ function Reload:battleFire()
     self.revolverSprite:setRotation(angle)
     self:redrawBullets()
     return hasBullet
+end
+
+function Reload:getContextName()
+    return "Reload"
 end
